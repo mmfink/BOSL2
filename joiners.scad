@@ -911,12 +911,21 @@ module snap_pin(size,_named, r,radius,d,diameter, l,length, nub_depth, snap, thi
     _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
   preload_default = 0.2;
   sizedat = _pin_size(size);
-  radius = get_radius(r1=r,r2=radius,d1=d,d2=diameter,dflt=struct_val(sizedat,"diameter")/2);
+  df = is_undef(struct_val(sizedat, "diameter")) ? true : struct_val(sizedat, "diameter")/2;
+  radius = get_radius(r1=r,r2=radius,d1=d,d2=diameter,dflt=df);
   length = first_defined([l,length,struct_val(sizedat,"length")]);
   snap = first_defined([snap, struct_val(sizedat,"snap")]);
   thickness = first_defined([thickness, struct_val(sizedat,"thickness")]);
   nub_depth = first_defined([nub_depth, struct_val(sizedat,"nub_depth")]);
   preload = first_defined([first_defined([preload, struct_val(sizedat, "preload")]),preload_default]);
+
+   check =
+    assert(is_num(radius) && radius>0, "Radius must be a positive value")
+    assert(is_num(length) && length>0, "Length must be a positive value")
+    assert(is_num(snap) && snap>=0, "Snap must be a non-negative value")
+    assert(is_num(thickness) && thickness>0, "Thickness must be a positive value")
+    assert(is_num(nub_depth) && nub_depth>0, "Nub_depth must be a positive value")
+    assert(is_num(preload) && preload>=0, "Preload must be a non-negative value");
 
   nubscale = 0.9;      // Mysterious arbitrary parameter
 
@@ -994,10 +1003,17 @@ function snap_pin_socket(size, r, radius, l,length, d,diameter,nub_depth, snap, 
 module snap_pin_socket(size, _named, r, radius, l,length, d,diameter,nub_depth, snap, fixed=true, pointed=true, fins=false, anchor=BOTTOM, spin=0, orient=DOWN) {
     _poscheck = assert(_named==undef, "\nToo many positional arguments (only 1 is accepted)");
   sizedat = _pin_size(size);
-  radius = get_radius(r1=r,r2=radius,d1=d,d2=diameter,dflt=struct_val(sizedat,"diameter")/2);
+  df = is_undef(struct_val(sizedat, "diameter")) ? true : struct_val(sizedat, "diameter")/2;
+  radius = get_radius(r1=r,r2=radius,d1=d,d2=diameter,dflt=df);
   length = first_defined([l,length,struct_val(sizedat,"length")]);
   snap = first_defined([snap, struct_val(sizedat,"snap")]);
   nub_depth = first_defined([nub_depth, struct_val(sizedat,"nub_depth")]);
+
+   check =
+    assert(is_num(radius) && radius>0, "Radius must be a positive value")
+    assert(is_num(length) && length>0, "Length must be a positive value")
+    assert(is_num(snap) && snap>=0, "Snap must be a non-negative value")
+    assert(is_num(nub_depth) && nub_depth>0, "Nub_depth must be a positive value");
 
   tip = pointed ? sqrt(2) * radius : radius;
   lPin = length + (pointed?(2-sqrt(2))*radius:0);
